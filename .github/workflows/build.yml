@@ -1,0 +1,23 @@
+name: Build Madesholic APK
+on: [push]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v2
+      - name: Install Cordova
+        run: npm install -g cordova
+      - name: Prepare Project
+        run: |
+          cordova create build_dir com.madesholic.ai Madesholic
+          cp -r www/* build_dir/www/
+          cp config.xml build_dir/config.xml
+          cd build_dir
+          cordova platform add android
+      - name: Build APK
+        run: cd build_dir && cordova build android --debug
+      - name: Upload APK
+        uses: actions/upload-artifact@v2
+        with:
+          name: Madesholic-AI-APK
+          path: build_dir/platforms/android/app/build/outputs/apk/debug/app-debug.apk
